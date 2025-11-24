@@ -142,7 +142,6 @@ _Reference: https://bytebytego.com/courses/system-design-interview/back-of-the-e
 | Read 1 MB sequentially from disk                   | 30,000,000 ns = 30 ms   |       
 | Send packet CA (California) ->Netherlands->CA      | 150,000,000 ns = 150 ms |       
 
-
 ## Availability numbers
 
 | Availability % | Downtime per day    | Downtime per week | Downtime per month | Downtime per year |
@@ -153,20 +152,93 @@ _Reference: https://bytebytego.com/courses/system-design-interview/back-of-the-e
 | 99.9999%       | 86.40 milliseconds  | 604.80            | 2.63 seconds       | 31.56 seconds     |
 
 ## Example: Estimate Twitter QPS and storage requirements
+
 - Assumptions:
-  - 300 million monthly active users.
-  - 50% of users use Twitter daily.
-  - Users post 2 tweets per day on average.
-  - 10% of tweets contain media.
-  - Data is stored for 5 years.
+    - 300 million monthly active users.
+    - 50% of users use Twitter daily.
+    - Users post 2 tweets per day on average.
+    - 10% of tweets contain media.
+    - Data is stored for 5 years.
 - Query per second (QPS) estimate:
-  - Daily active users (DAU) = 300 million * 50% = 150 million
-  - Tweets QPS = 150 million * 2 tweets / 24 hour / 3600 seconds = ~3500
-  - Peek QPS = 2 * QPS = ~7000
+    - Daily active users (DAU) = 300 million * 50% = 150 million
+    - Tweets QPS = 150 million * 2 tweets / 24 hour / 3600 seconds = ~3500
+    - Peek QPS = 2 * QPS = ~7000
 - Estimate media storage here.
-  - Average tweet size:
-  - tweet_id 64 bytes
-  - text 140 bytes
-  - media 1 MB
-  - Media storage: 150 million * 2 * 10% * 1 MB = 30 TB per day
-  - 5-year media storage: 30 TB * 365 * 5 = ~55 PB
+    - Average tweet size:
+    - tweet_id 64 bytes
+    - text 140 bytes
+    - media 1 MB
+    - Media storage: 150 million * 2 * 10% * 1 MB = 30 TB per day
+    - 5-year media storage: 30 TB * 365 * 5 = ~55 PB
+
+# A Framework For System Design Interviews
+
+_Reference: https://bytebytego.com/courses/system-design-interview/a-framework-for-system-design-interviews_
+
+## Understand the problem and establish design scope (3-10 min)
+
+- What specific features are we going to build?
+- How many users does the product have?
+- How fast does the company anticipate to scale up? What are the anticipated scales in 3 months, 6 months, and a year?
+- What is the company’s technology stack? What existing services you might leverage to simplify the design?
+
+## Propose high-level design and get buy-in (10-15 min)
+
+In this step, we aim to develop a high-level design and reach an agreement with the interviewer on the design. It is a
+great idea to collaborate with the interviewer during the process.
+
+- Come up with an initial blueprint for the design. Ask for feedback. Treat your interviewer as a teammate and work
+  together. Many good interviewers love to talk and get involved.
+- Draw box diagrams with key components on the whiteboard or paper. This might include clients (mobile/web), APIs, web
+  servers, data stores, cache, CDN, message queue, etc.
+- Do back-of-the-envelope calculations to evaluate if your blueprint fits the scale constraints. Think out loud.
+  Communicate with your interviewer if back-of-the-envelope is necessary before diving into it.
+
+## Design deep dive (10-25 min)
+
+At this step, you and your interviewer should have already achieved the following objectives:
+
+- Agreed on the overall goals and feature scope
+- Sketched out a high-level blueprint for the overall design
+- Obtained feedback from your interviewer on the high-level design
+- Had some initial ideas about areas to focus on in deep dive based on her feedback
+
+## Wrap up (3-5 min)
+
+In this final step, the interviewer might ask you a few follow-up questions or give you the freedom to discuss other
+additional points. Here are a few directions to follow:
+
+- The interviewer might want you to identify the system bottlenecks and discuss potential improvements. Never say your
+  design is perfect and nothing can be improved. There is always something to improve upon. This is a great opportunity
+  to show your critical thinking and leave a good final impression.
+- It could be useful to give the interviewer a recap of your design. This is particularly important if you suggested a
+  few solutions. Refreshing your interviewer’s memory can be helpful after a long session.
+- Error cases (server failure, network loss, etc.) are interesting to talk about.
+- Operation issues are worth mentioning. How do you monitor metrics and error logs? How to roll out the system?
+- How to handle the next scale curve is also an interesting topic. For example, if your current design supports 1
+  million users, what changes do you need to make to support 10 million users?
+- Propose other refinements you need if you had more time.
+
+Dos
+
+- Always ask for clarification. Do not assume your assumption is correct.
+- Understand the requirements of the problem.
+- There is neither the right answer nor the best answer. A solution designed to solve the problems of a young startup is
+  different from that of an established company with millions of users. Make sure you understand the requirements.
+- Let the interviewer know what you are thinking. Communicate with your interview.
+- Suggest multiple approaches if possible.
+- Once you agree with your interviewer on the blueprint, go into details on each component. Design the most critical
+  components first.
+- Bounce ideas off the interviewer. A good interviewer works with you as a teammate.
+- Never give up.
+
+Don’ts
+
+- Don't be unprepared for typical interview questions.
+- Don’t jump into a solution without clarifying the requirements and assumptions.
+- Don’t go into too much detail on a single component in the beginning. Give the high-level design first then drills
+  down.
+- If you get stuck, don't hesitate to ask for hints.
+- Again, communicate. Don't think in silence.
+- Don’t think your interview is done once you give the design. You are not done until your interviewer says you are
+  done. Ask for feedback early and often.

@@ -242,3 +242,125 @@ Don’ts
 - Again, communicate. Don't think in silence.
 - Don’t think your interview is done once you give the design. You are not done until your interviewer says you are
   done. Ask for feedback early and often.
+
+# The Importance of Microservices 
+
+_Reference: https://www.splunk.com/en_us/blog/learn/microservices.html?301=appdynamics_
+
+## Problems with the traditional monolithic approach
+- As a monolithic application grows, making changes becomes harder — any change can affect unrelated parts of the system. 
+- Testing, deployment, and maintenance become more difficult, and a failure in one component can bring down the entire application. 
+
+## Why microservices help — main benefits
+- **Flexibility & independent evolution:** Individual services can be updated, tested, deployed, and scaled separately, letting different teams work independently. 
+- **Scalability & modularity:** You only scale the parts that need it, instead of scaling the entire application — efficient and resource-friendly. 
+- **Better support for complexity:** When you need many user interaction models, business functions, or different services (web, APIs, background tasks), microservices let you evolve each part without affecting others. 
+
+## Relation to previous approaches (SOA/Service-Oriented Architecture)
+- The idea of dividing applications into smaller services isn’t new — earlier approaches like Service-Oriented Architecture (SOA) tried something similar. 
+- Microservices build on and refine those ideas: they’re often better suited for web-based, cloud-native systems, giving developers more control and agility.
+
+## What you should consider before using microservices
+- It’s not about “monolith vs. microservices” in absolute — the decision should depend on the needs and complexity of your application. 
+- Adopting microservices means you commit to continuous evolution: instead of distinct “phases,” development becomes an ongoing process. That requires teams ready for constant change. 
+- Microservices add complexity: you must carefully manage data, dependencies, deployments and coordination among services. **Monitoring and architecture discipline are vital.**
+
+# Pattern: Monolithic Architecture
+
+_Reference: https://microservices.io/patterns/monolithic.html_
+
+## What is “monolithic architecture” (in this context)
+- A monolithic architecture means building an application as a single deployable/executable component, with one unified codebase and one database. All the “subdomains” (i.e. business capabilities or functional parts) live inside this one component. 
+- That means that all operations — user requests, business logic, data access — happen locally, inside a single running process (or instance). 
+
+## When monolithic architecture works well — its strengths
+Because everything is in a single unit, monoliths offer several advantages (the “dark-matter forces” in their terminology get minimized):
+- **Simple interactions & efficient communication:** Since everything runs in one process, calls between parts of the application are simple method or function calls, not remote calls over the network — easier to understand, faster, and efficient. 
+- **Transactions are straightforward (ACID):** Operations that span multiple subdomains can easily be handled as normal database transactions (ACID), avoiding the complexity of distributed transactions. 
+- **Less runtime & deployment coupling complexity:** Because there's just one component, there's no need to coordinate between separate deployable services, or deal with cross-service dependencies at runtime. 
+
+In other words: especially for smaller applications, small teams, and early-stage projects, a monolithic architecture can make development, testing, and deployment more direct, predictable and efficient.
+
+## What gets harder with monoliths — the drawbacks
+As an application grows in size and complexity (more business domains, more functionality, more developers/teams), monolithic architecture shows its limitations:
+- **Complexity & maintainability suffer:** A large monolith becomes harder to understand and maintain — subdomains intermingle, codebase becomes very large, and it's difficult for someone to reason about the whole system. 
+- **Team autonomy decreases:** Because all teams work on the same codebase, coordination becomes heavier; it's harder for independent teams to develop, test, and deploy without affecting others. 
+- **Slow build / deployment pipeline:** Building, testing, and deploying the entire application becomes slower as it grows, which reduces agility and undermines frequent deployments or continuous delivery. 
+- **Inflexibility in technology choices:** A monolith typically sticks to a single technology stack. That means if one part of the application could benefit from a different language or framework, it's costly to adopt — because it impacts the whole application. 
+- **Scaling & resource segregation limitations:** You cannot easily scale only parts of the application according to load or isolate resource-heavy/critical subdomains for performance, availability or security — scaling or changes always affect the entire app. 
+
+Thus, the drawbacks become more severe as complexity or team size increases. 
+
+## What to do if a monolith becomes a burden — mitigation & evolution
+The article suggests some strategies to keep a monolith manageable, even as it grows:
+- **Modularize the monolith:** Instead of having a tangled “everything together” codebase, structure the application into vertical “slices” (subdomains) where each slice includes its UI, business logic and persistence. That makes the codebase more organized and maintainable. 
+- **Improve build and deployment pipeline:** Use incremental build tools, automated and parallelized test pipelines, merge-queues, etc., to reduce build time coupling — making it feasible to maintain a larger monolith without degrading deployment speed. 
+
+# Introduction to gRPC
+
+_Reference: https://grpc.io/docs/what-is-grpc/introduction/_
+
+## What is gRPC
+- gRPC is an open‑source Remote Procedure Call (RPC) framework that lets a client application call methods on a server application on a different machine — as if the server’s code were a local object in the client. 
+- It supports many languages and platforms: you could, for instance, write a gRPC server in Java and have clients in Python, Go, Ruby, etc. 
+
+## How gRPC works — Protocol Buffers & Service Definition
+- By default, gRPC uses Protocol Buffers (aka “protobuf”) both as its Interface Definition Language (IDL) and as the binary format for messages. 
+- Developers define message structures and service interfaces in .proto files. For example:
+```bash
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
+```
+Then gRPC (via the protobuf compiler + plugin) generates client- and server‑side code (stubs and message classes) for your chosen language. 
+- On the client side you get a “stub” that behaves like a local object; on the server side you implement the service logic — gRPC handles serialization, communication, and method invocation under the hood. 
+
+## Types of RPC Methods / Communication Patterns
+gRPC supports multiple communication patterns (not just “one request → one response”): 
+- **Unary RPC:** one request, one response (like a typical function call). 
+- **Server streaming:** client sends one request, server returns a stream of responses. 
+- **Client streaming:** client sends a stream of requests, then gets a single response. 
+- **Bidirectional streaming:** both client and server send streams of messages independently (full-duplex), over a single connection. 
+
+This flexibility makes gRPC well‑suited for real‑time data transfer, large messages, streaming APIs, or services that need to push data continuously.
+
+## Why gRPC is popular / What it brings
+- **High performance:** thanks to binary serialization (protobuf) and HTTP/2-based transport, gRPC is often far more efficient than text-based protocols like JSON-over-HTTP. 
+**Polyglot & cross‑platform support:** you define interfaces once, then generate client/server code for many languages automatically. 
+- **Built-in advanced features:** such as streaming, flow control, authentication, load‑balancing, and tracing support. 
+- **Strong contract definitions:** using protobuf IDL ensures type safety and clearer API contracts — reducing ambiguity compared to loosely typed JSON APIs. 
+
+## When / Where to Use gRPC
+gRPC fits especially well when:
+- You build distributed systems, microservices, or systems connecting many different services possibly in different languages.
+- You need efficiency, performance, and low latency — for example, real‑time streaming, large data transfer, or high request rates.
+- You want clear, strongly typed, language‑agnostic interfaces that you can generate client/server code automatically.
+
+You need advanced features like streaming, flow control, authentication, load balancing — more than a standard REST/HTTP API gives you out-of-the-box.
+
+# TODO:
+https://engineering.linkedin.com/architecture/brief-history-scaling-linkedin
+https://engineering.linkedin.com/performance/how-linkedin-used-pops-and-rum-make-dynamic-content-download-25-faster
+https://engineering.linkedin.com/samza/real-time-insights-linkedins-performance-using-apache-samza
+https://engineering.linkedin.com/analytics/real-time-analytics-massive-scale-pinot
+https://www.linkedin.com/pulse/invisible-infrastructure-alex-vauthey/
+https://engineering.linkedin.com/garbage-collection/garbage-collection-optimization-high-throughput-and-low-latency-java-applications
+https://engineering.linkedin.com/performance/optimizing-linux-memory-management-low-latency-high-throughput-databases
+https://linkedin.github.io/rest.li/Dynamic_Discovery
+https://www.confluent.io/blog/event-streaming-platform-1/
+https://engineering.linkedin.com/kafka/kafka-linkedin-current-and-future
+https://engineering.linkedin.com/architecture/restli-restful-service-architecture-scale
+https://www.linkedin.com/pulse/armen-hamstra-how-he-broke-linkedin-got-promoted-angel-au-yeung/
+https://engineering.linkedin.com/performance/how-linkedin-used-pops-and-rum-make-dynamic-content-download-25-faster
+https://highscalability.com/
+https://highscalability.com/scaling-pinterest-from-0-to-10s-of-billions-of-page-views-a/
+https://github.com/Akshat-Jain/database-internals-notes/blob/main/Part%201%3A%20Storage%20Engines/Chapter%201%20-%20Introduction%20and%20Overview.md
+
